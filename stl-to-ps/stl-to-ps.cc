@@ -109,8 +109,10 @@ bool ScriptToPS(const std::string& src, std::istream& in_orig,
                 std::ostream& out) {
   std::string file_string(std::istreambuf_iterator<char>(in_orig), {});
 
+  auto outp = [&out](const std::string &s) { std::cerr << s << "\n"; };
+
   Document doc;
-  if (int ret = Parse(src, file_string, &doc)) {
+  if (int ret = Parse(src, file_string, outp, &doc)) {
     LOG(ERROR) << "Parse failed with rc=" << ret;
     return false;
   }

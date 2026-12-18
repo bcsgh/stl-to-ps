@@ -1,6 +1,7 @@
 module(
     name = "com_github_bcsgh_stl_to_ps",
     version = "0.0.1",
+    bazel_compatibility = [">=7.2.1", "<9.0.0"],
 )
 
 bazel_dep(
@@ -20,8 +21,47 @@ bazel_dep(
 )
 
 bazel_dep(
-    name = "com_github_bcsgh_parser_rules",
-    version = "0.0.1",
+    name = "rules_m4",
+    version = "0.3.1",
+)
+
+m4 = use_extension(
+    "@rules_m4//m4/extensions:m4_repository_ext.bzl",
+    "m4_repository_ext",
+)
+m4.repository(
+    name = "m4",
+    extra_copts = [
+        "-O3",
+        "-Wno-error",  # triggers a bunch of warnings.
+    ],
+)
+use_repo(m4, "m4")
+register_toolchains("@m4//:toolchain")
+
+bazel_dep(
+    name = "rules_bison",
+    version = "0.4.bcr.2",
+)
+
+bison = use_extension(
+    "@rules_bison//bison/extensions:bison_repository_ext.bzl",
+    "bison_repository_ext",
+)
+bison.repository(
+    name = "bison",
+    version = "3.3.2",
+    extra_copts = [
+        "-O3",
+        "-Wno-error",  # triggers a bunch of warnings.
+    ],
+)
+use_repo(bison, "bison")
+register_toolchains("@bison//:toolchain")
+
+bazel_dep(
+    name = "rules_flex",
+    version = "0.4.1",
 )
 
 bazel_dep(

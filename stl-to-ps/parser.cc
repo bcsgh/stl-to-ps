@@ -28,9 +28,9 @@
 #include "stl-to-ps/parser.h"
 
 #include "absl/flags/flag.h"
-#include "parser/parser_support.h"
 #include "stl-to-ps/ast.h"
 #include "stl-to-ps/gen.lexer.h"
+#include "stl-to-ps/parser_support.h"
 
 #if defined(YYDEBUG) && YYDEBUG
 ABSL_FLAG(bool, parser_debug, false, "Enable debuging of the parser");
@@ -39,16 +39,17 @@ ABSL_RETIRED_FLAG(bool, parser_debug, false, "Only active for debug.");
 #endif
 
 YY_DECL;  // Forward declare
-int stl2pslex(stl2ps_parser::parser::semantic_type* stype,
-              stl2ps_parser::parser::location_type* loc, stl2psscan_t scanner) {
+int stl2pslex(YYSTYPE* stype, YYLTYPE* loc, stl2psscan_t scanner) {
   return stl2pslex_inner(stype, loc, scanner);
 }
 
 namespace stl2ps {
 
-int Parse(std::string filename, const std::string& file, Document* doc) {
-  parser_support::ScannerExtra extra;
+int Parse(std::string filename, std::string_view file,
+          std::function<void(const std::string&)> outp, Document* doc) {
+  stl2ps_parser::ScannerExtra extra;
   extra.filename = &filename;
+  extra.outp = outp;
 
   stl2psscan_t scanner;
   stl2pslex_init(&scanner);

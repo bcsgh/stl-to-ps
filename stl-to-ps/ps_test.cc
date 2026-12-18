@@ -47,7 +47,7 @@ TEST(PS, DocumentHeader) {
   std::stringstream out(std::ios_base::out);
   DocumentHeader("doc", out);
 
-  std::string text = std::move(out.str());
+  std::string text = out.str();
   EXPECT_THAT(text, HasSubstr("Source: doc"));
   EXPECT_THAT(text, HasSubstr(absl::StrCat("Time: ", impl::Now())));
 }

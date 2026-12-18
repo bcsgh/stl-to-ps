@@ -30,27 +30,24 @@
 
 // Proxy header for the lexer.
 
-#include "stl-to-ps/ast.h"
+#include "stl-to-ps/parser_support.h"
 
 typedef void* stl2psscan_t;
 
-#include "stl-to-ps/parser.tab.h"
+#include "stl-to-ps/bison_parser.h"
 
 typedef stl2ps_parser::parser::semantic_type YYSTYPE;
-typedef stl2ps_parser::parser::location_type YYLTYPE;
+typedef stl2ps_parser::location_type YYLTYPE;
 
-int stl2pslex(stl2ps_parser::parser::semantic_type*,
-              stl2ps_parser::parser::location_type*, stl2psscan_t scanner);
+int stl2pslex(YYSTYPE*, YYLTYPE*, stl2psscan_t scanner);
 
 // Hack to make this work for the first line.
 void stl2psset_column(int column_no, stl2psscan_t scanner);
 
 // So that we can make stl2pslex be a wrapper.
-#define YY_DECL                                                           \
-  int stl2pslex_inner(stl2ps_parser::parser::semantic_type* yylval_param, \
-                      stl2ps_parser::parser::location_type* yylloc_param, \
-                      stl2psscan_t yyscanner)
+#define YY_DECL \
+  int stl2pslex_inner(YYSTYPE* yylval_param, YYLTYPE* yylloc_param, stl2psscan_t yyscanner)
 
-#include "stl-to-ps/lexer.yy.h"
+#include "stl-to-ps/flex_lexer.h"
 
 #endif  // STL_TO_PS_GEN_LEXER_H_

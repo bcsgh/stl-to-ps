@@ -32,10 +32,10 @@
 // lexer.yy.cc can't allow include lexer.yy.h so pretend it's already happened
 #define stl2psHEADER_H
 
-#include "parser/parser_support.h"
 #include "stl-to-ps/ast.h"
 #include "stl-to-ps/gen.lexer.h"
 #include "stl-to-ps/gen.parser.h"
+#include "stl-to-ps/parser_support.h"
 
 typedef stl2ps_parser::parser::token T;
 
@@ -45,7 +45,7 @@ int stl2psget_column(stl2psscan_t scanner);
     auto* loc = stl2psget_lloc(yyscanner);           \
     int line = stl2psget_lineno(yyscanner);          \
     int col = stl2psget_column(yyscanner);           \
-    auto e = (parser_support::ScannerExtra*)         \
+    auto e = (stl2ps_parser::ScannerExtra*)          \
         stl2psget_extra(yyscanner);                  \
     loc->begin.filename = loc->end.filename =        \
         e->filename;                                 \
@@ -64,8 +64,8 @@ void stl2pserror(stl2psscan_t scanner) {
   char *stl2psget_text(stl2psscan_t scanner);
 
   auto &loc = *stl2psget_lloc(scanner);
-  auto e = (parser_support::ScannerExtra*)stl2psget_extra(scanner);
-  parser_support::Error(loc, stl2psget_text(scanner), e);
+  auto e = (stl2ps_parser::ScannerExtra*)stl2psget_extra(scanner);
+  stl2ps_parser::Error(loc, stl2psget_text(scanner), e);
 }
 
 %}

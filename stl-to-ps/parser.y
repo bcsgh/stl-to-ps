@@ -27,7 +27,8 @@
 
 %skeleton "lalr1.cc"
 %debug
-%locations
+%define api.location.type {::stl2ps_parser::location_type}
+%define parse.error verbose
 
 %{
 #include <math.h>
@@ -35,13 +36,13 @@
 #include <string.h>
 
 #include "absl/memory/memory.h"
-#include "parser/parser_support.h"
 #include "stl-to-ps/ast.h"
 #include "stl-to-ps/gen.lexer.h"
+#include "stl-to-ps/parser_support.h"
 
 namespace stl2ps_parser {
-void parser::error(stl2ps_parser::location const& loc, std::string const& msg) {
-  parser_support::Error(loc, msg, extra);
+void parser::error(YYLTYPE const& loc, std::string const& msg) {
+  Error(loc, msg, extra);
 }
 } // namespace stl2ps_parser
 
@@ -50,8 +51,7 @@ using stl2ps::PointFunc;
 using stl2ps::Scale;
 
 namespace {
-int stl2ps_parserlex(stl2ps_parser::parser::semantic_type* o,
-                     stl2ps_parser::parser::location_type* l, stl2psscan_t s) {
+int stl2ps_parserlex(YYSTYPE* o, YYLTYPE* l, stl2psscan_t s) {
   return stl2pslex(o, l, s);
 }
 }  // namespace
@@ -60,7 +60,7 @@ int stl2ps_parserlex(stl2ps_parser::parser::semantic_type* o,
 %define api.prefix {stl2ps_parser}
 %param {stl2psscan_t scanner}
 %parse-param { stl2ps::Document *result }
-%parse-param { parser_support::ScannerExtra* extra }
+%parse-param { ScannerExtra* extra }
 
 %token ANGLE DIA DIM DRAW LOAD PAGE RAD TEXT;
 %token NUM ID STRING_LIT;
@@ -112,7 +112,7 @@ point : '[' NUM ',' NUM ',' NUM ']' { $$ = new stl2ps::Val({$2, $4, $6}, @1); }
 
 input : input model  { ($$ = $1)->Add(absl::WrapUnique($2)); }
       | input page   { ($$ = $1)->Add(absl::WrapUnique($2)); }
-      |              { $$ = result; }
+      |       %empty { $$ = result; }
       ;
 
 model : LOAD ID '=' STRING_LIT ';'
@@ -145,7 +145,7 @@ page_parts : page_parts arg ';'
                 { ($$ = $1)->draws.emplace_back(absl::make_unique<stl2ps::Draw>(@3, absl::WrapUnique($3), absl::WrapUnique($5))); }
            | page_parts TEXT '[' string_lit ']' '{' text_parts '}'
                 { ($$ = $1)->draws.emplace_back(absl::make_unique<stl2ps::Text>(@2, absl::WrapUnique($4), absl::WrapUnique($7))); }
-           |   /* EMPTY */
+           | %empty
                 { $$ = new stl2ps::PageParts; }
            ;
 
@@ -191,13 +191,13 @@ draw_parts : draw_parts arg ';'
                   ($$ = $1)->dims.emplace_back(absl::make_unique<stl2ps::Rad>(@2, std::move(*$4)));
                   delete $4;
                 }
-           |   /* EMPTY */
+           | %empty
                 { $$ = new stl2ps::DrawList; }
            ;
 
 text_parts : text_parts arg ';'
                 { ($$ = $1)->emplace_back($2); }
-           |   /* EMPTY */
+           | %empty
                 { $$ = new stl2ps::MetaList; }
            ;
 

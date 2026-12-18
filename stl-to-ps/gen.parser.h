@@ -32,6 +32,6 @@
 
 #include "stl-to-ps/ast.h"
 #include "stl-to-ps/gen.lexer.h"
-#include "stl-to-ps/parser.tab.h"
+#include "stl-to-ps/bison_parser.h"
 
 #endif  // STL_TO_PS_GEN_PARSER_H_

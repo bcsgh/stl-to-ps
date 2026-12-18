@@ -28,13 +28,16 @@
 #ifndef STL_TO_PS_PARSER_H_
 #define STL_TO_PS_PARSER_H_
 
+#include <functional>
 #include <string>
+#include <string_view>
 
 #include "stl-to-ps/ast.h"
 
 namespace stl2ps {
 
-int Parse(std::string filename, const std::string &file, Document *doc);
+int Parse(std::string filename, std::string_view file,
+          std::function<void(const std::string&)> oupt, Document* doc);
 
 }  // namespace stl2ps
 
