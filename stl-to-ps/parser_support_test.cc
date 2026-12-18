@@ -58,8 +58,8 @@ TEST(ParserSupport, Reference) {
   Error(x, "ouch", &extra);
 
   EXPECT_THAT(outp, ElementsAreArray({
-      "error hello:1.2-3.3: woops\n",
-      "error 1.2-3.3: ouch\n",
+      "error hello:1:2-3:3: woops\n",
+      "error 1:2-3:3: ouch\n",
   }));
 }
 

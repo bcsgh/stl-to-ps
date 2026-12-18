@@ -47,7 +47,7 @@ struct location_type {
 
 inline std::ostream& operator<< (std::ostream& o, const location_type::position& p) {
     if (p.filename) o << *p.filename << ':';
-    return o << p.line << '.' << p.column;
+    return o << p.line << ':' << p.column;
 }
 
 inline std::ostream& operator<< (std::ostream& o, const location_type& s) {
@@ -58,7 +58,7 @@ inline std::ostream& operator<< (std::ostream& o, const location_type& s) {
   if (last.filename && (!s.begin.filename || *s.begin.filename != *last.filename))
     o << '-' << last;
   else if (s.begin.line != last.line)
-    o << '-' << last.line  << '.' << last.column;
+    o << '-' << last.line  << ':' << last.column;
   else if (s.begin.column != last.column)
     o << '-' << last.column;
   return o;
